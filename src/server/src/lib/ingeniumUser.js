@@ -38,7 +38,7 @@ class IngeniumUser {
     if (!this.access) return false;
     const decoded = this.decodeAccessJwt();
     const scopes = decoded ? decoded.scopes : [];
-    return Array.isArray(scopes) && scopes.includes('admin');
+    return Array.isArray(scopes) && scopes.some((s) => (s && s.scope ? s.scope : s) === 'admin');
   }
 
   getAccessExpiration() {
