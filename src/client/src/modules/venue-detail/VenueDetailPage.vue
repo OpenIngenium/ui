@@ -150,12 +150,6 @@
             },
             executionId: function() {
                 return this.venueData.venueStatus.executionId;
-            },
-            configUrl: function() {
-                return `/core/venues/config/configs/${this.venueData.type}/config/${this.venueId}`;
-            },
-            historyUrl: function() {
-                return `/core/venues/config/configs/${this.venueData.type}/history/${this.venueId}`;
             }
         },
         created: function() {
