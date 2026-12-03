@@ -32,14 +32,14 @@
                         <li><a :class="{
                             'current-page': isExecutions
                         }" href="/executions/">Executions</a></li>
-                        <li><a :class="{
+                        <li v-if="hasBasic"><a :class="{
                             'current-page': isProjectConfig
                         }" @click="this.toggleSubMenu" style="cursor: pointer;">Project Configuration <span class="caret"></span></a>
                         </li>
                         <li><a :class="{
                             'current-page': isReporting
                         }" href="/reporting">Reports</a></li>
-                        <li><a :class="{
+                        <li v-if="hasBasic"><a :class="{
                             'current-page': isSearch
                         }" href="/search">Search</a></li>
                         <li v-if="isAdmin"><a :class="{ 
@@ -47,7 +47,7 @@
                         }" href="/admin">Admin</a></li>
                     </ul>
                 </div>
-                <div v-if="expanded" class="header-subnavigation-wrapper">
+                <div v-if="expanded && hasBasic" class="header-subnavigation-wrapper">
                     <ul class="header-navbar">
                         <li><a href="/project_configuration/flight">Flight Dictionaries</a></li>
                         <li><a href="/project_configuration/sse">SSE Dictionaries</a></li>
@@ -77,7 +77,8 @@
         getRoles, 
         getUserScopes,
         isLoggedIn,
-        isAdmin
+        isAdmin,
+        hasBasic
     } from '../common/utils';
 
     import { version } from '../../assets/ing_version.json';
@@ -110,6 +111,9 @@
             }, 
             isAdmin() {
                 return isAdmin();
+            },
+            hasBasic() {
+                return hasBasic();
             },
             username() {
                 return getUsername();
