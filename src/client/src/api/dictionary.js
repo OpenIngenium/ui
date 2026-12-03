@@ -700,7 +700,7 @@ async function getStepPaletteBuiltIn() {
 async function getStepPaletteCustom() {
     try {
         const url = stepPaletteUrls.stepPaletteCustom();
-        const response = await transport.get(url);
+        const response = await transport.get(url, {params: {limit: 1000}});
         return response.data;
     } catch (error) {
         /* eslint-disable no-console */
