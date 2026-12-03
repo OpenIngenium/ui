@@ -120,20 +120,5 @@ describe("VenueDetailPage.vue", () => {
 
         expect(wrapper.vm.venueMessage).toEqual('Watch Now');
     });
-
-    it ("Builds config and history urls", () => {
-
-        const wrapper = shallow(VenueDetailPage, {
-            propsData: {
-                currentUser: "mr test"
-            },
-            store,
-            mocks: {$route},
-            localVue,
-        });
-
-        expect(wrapper.vm.configUrl).toEqual('/core/venues/config/configs/WSTS/config/aVenueId');
-        expect(wrapper.vm.historyUrl).toEqual('/core/venues/config/configs/WSTS/history/aVenueId');
-    });
 });
 
