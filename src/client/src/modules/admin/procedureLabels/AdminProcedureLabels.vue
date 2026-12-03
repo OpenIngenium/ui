@@ -128,7 +128,7 @@
                     this.getLabels({
                         limit: this.limit,
                         offset: this.offset,
-                        name: this.filters.name ? this.filters.name.value : null
+                        procedure_label_name: this.filters.name ? this.filters.name.value : null
                     });
                 }
             },
@@ -138,7 +138,7 @@
                     this.getLabels({
                         limit: this.limit,
                         offset: this.offset,
-                        name: this.filters.name ? this.filters.name.value : null
+                        procedure_label_name: this.filters.name ? this.filters.name.value : null
                     });
                 }
             },
@@ -171,7 +171,7 @@
                 await this.getLabels({
                     limit: this.limit,
                     offset: this.offset,
-                    name: this.filters.name ? this.filters.name.value : null
+                    procedure_label_name: this.filters.name ? this.filters.name.value : null
                 });
                 this.setPending(false);
             },
@@ -186,7 +186,7 @@
                 this.getLabels({
                     limit,
                     offset,
-                    name: name,
+                    procedure_label_name: name,
                     sort: sortDirection, 
                     sortBy: sortField
                 });
