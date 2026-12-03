@@ -12,9 +12,6 @@ const { doubleCsrfProtection, attachCsrfToken, csrfErrorHandler } = require('./m
 
 const loginRoutes = require('./routes/login');
 const pagesRoutes = require('./routes/pages');
-const coreRoutes = require('./routes/core');
-const dictServiceRoutes = require('./routes/dictService');
-const authServiceRoutes = require('./routes/authService');
 const fileServerRoutes = require('./routes/fileServer');
 const { mountClientProxyRoutes } = require('./routes/clientProxy');
 
@@ -58,9 +55,6 @@ function createApp() {
   // Everything past this point requires authentication (replaces LoginRequiredMiddleware)
   app.use(loginRequired);
 
-  app.use('/core', coreRoutes);
-  app.use('/dictionary_service', dictServiceRoutes);
-  app.use('/authentication_service', authServiceRoutes);
   // Auth-gated hand-off to nginx's internal-only /file_server_internal/ location (X-Accel-
   // Redirect) - see routes/fileServer.js and ingenium-https.conf. Must stay behind
   // loginRequired above.

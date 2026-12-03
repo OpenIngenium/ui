@@ -2,6 +2,7 @@
     <div class="spa">
         <div class="right-toolbar">
             <button
+                v-if="canImport"
                 type="button"
                 class="btn btn-default"
                 @click="showImportModal=true">
@@ -54,7 +55,7 @@
     import ExecutionImportModal from './ExecutionImportModal.vue';
     import reportApi from '../../api/report';
     import { mapGetters, mapActions } from 'vuex';
-    import {forceFileDownload} from "../common/utils";
+    import {forceFileDownload, hasExecuteScope, hasAnyScope} from "../common/utils";
 
     export default {
         name: "Executions",
@@ -201,6 +202,9 @@
                 'isPending',
                 'importingExecution'
             ]),
+            canImport: function() {
+                return hasExecuteScope() || hasAnyScope(['config_mgmt']);
+            },
             executionsData: function() {
                 let updatedData = [];
                 this.executions.forEach(execution => {

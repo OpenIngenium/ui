@@ -58,8 +58,8 @@
                             <button
                                 type="button"
                                 class="btn btn-danger btn-xs"
-                                :disabled="!isAdmin || abortingIds.includes(job.id)"
-                                :title="isAdmin ? '' : 'Only admins can abort jobs.'"
+                                :disabled="!canAbort(job) || abortingIds.includes(job.id)"
+                                :title="canAbort(job) ? '' : abortDeniedMessage"
                                 @click="abortJob(job)">
                                 {{ abortingIds.includes(job.id) ? 'Aborting...' : 'Abort' }}
                             </button>
@@ -75,7 +75,7 @@
     import {mapActions} from 'vuex';
     import reportApi from '../../api/report';
     import {commonDateTime, timesince} from "../common/filters";
-    import {isAdmin} from '../common/utils';
+    import {getUsername, isAdmin} from '../common/utils';
 
     const POLL_INTERVAL_MS = 3000;
     const TICK_INTERVAL_MS = 1000;
@@ -91,12 +91,16 @@
                 abortingIds: [],
                 tick: 0,
                 pollHandle: null,
-                tickHandle: null
+                tickHandle: null,
+                abortDeniedMessage: 'Only admins or the user who requested the report can abort it.'
             };
         },
         computed: {
             isAdmin: function() {
                 return isAdmin();
+            },
+            username: function() {
+                return getUsername();
             },
             sortedJobs: function() {
                 return [...this.jobs].sort(function(a, b) {
@@ -147,9 +151,12 @@
                     this.initialLoading = false;
                 }
             },
+            canAbort: function(job) {
+                return this.isAdmin || (!!job.user && job.user === this.username);
+            },
             abortJob: async function(job) {
-                if (!this.isAdmin) {
-                    this.displayFeedback({type: 'error', message: 'Only admins can abort jobs.'});
+                if (!this.canAbort(job)) {
+                    this.displayFeedback({type: 'error', message: this.abortDeniedMessage});
                     return;
                 }
                 if (this.abortingIds.includes(job.id)) {

@@ -34,7 +34,7 @@ require authentication (mounted after `loginRequired`):
 | Path | Template | Local passed |
 |---|---|---|
 | `GET /` | `spa/dashboard` | `dashboard_js_bundle` |
-| `GET /admin` and any `/admin/*` (regex) | `spa/admin` | `admin_js_bundle` |
+| `GET /admin` and any `/admin/*` (regex) | `spa/admin` (`403` page unless the token has the `admin` scope) | `admin_js_bundle` |
 | `GET /authoring/:procedureId/:version` | `spa/authoring` | `authoring_js_bundle` |
 | `GET /procedures/:procedureId` | `spa/authoring` | `authoring_js_bundle` |
 | `GET /procedures` | `spa/authoring` | `authoring_js_bundle` |
@@ -51,44 +51,21 @@ A code comment notes that other admin sub-pages present in the old Django views
 (`manage_venues_page`, `manage_roles_page`, etc.) were **dead code** (unreferenced by any URL)
 and were intentionally not ported.
 
-### `src/routes/core.js` (mounted at `/core`)
-
-| Method & path | Body | Behavior |
-|---|---|---|
-| `POST /execution/update` | `{ description, execution_id }` | `PATCH`es `EXECUTIONS_URL/:id` with `{ description }`; normalizes upstream `204` to `200`. |
-| `POST /execution/:executionId/close` | — | `POST`s `.../status` with `{ status: 'CLOSED' }`. |
-| `POST /execution/:executionId/resume` | `{ venue_id }` | `POST`s `.../resume` with `{ venue_id }`; returns upstream status + body. |
-| `POST /execution/:executionId/halt/step` | — | `POST`s `.../halt`. |
-
-### `src/routes/dictService.js` (mounted at `/dictionary_service`)
-
-| Method & path | Query/body | Behavior |
-|---|---|---|
-| `GET /lookup/cmd/names` | `q`, `dictionary_type`, `flight_dictionary_version`, `sse_dictionary_version` | Looks up commands by stem against the SSE or flight dictionary version (selected by `dictionary_type`). |
-| `GET /lookup/evr/names` | same pattern, `q` = EVR name | EVR name lookup. |
-| `GET /lookup/eha/names` | same pattern, `q` = EHA name | EHA name lookup. |
-| `POST /delete/dictionary` | `{ type, version }` | Deletes a dictionary version. |
-| `POST /update/sse/parser` | `{ active_sse_dictionary_parser }` | Sets the active SSE dictionary parser. |
-| `POST /update/flight/parser` | `{ active_flight_dictionary_parser }` | Sets the active flight dictionary parser. |
-
-A code comment notes that multipart dictionary **upload** endpoints (add/update SSE or flight
-dictionary files) from the old `dict_service_api.py` were **not ported** — they need a
-multipart-handling dependency decision (e.g. `multer`) and are flagged as a follow-up.
-
-### `src/routes/authService.js` (mounted at `/authentication_service`)
-
-| Method & path | Body/query | Behavior |
-|---|---|---|
-| `POST /roles/add/role` | `{ name, description?, permissions?, users_id?, groups_id? }` | `400` if `name` missing; otherwise creates a role (comma-separated `users_id`/`groups_id` are split into arrays). |
-| `POST /roles/update/role` | `{ role_id, name, ... }` | `400` if `name` or `role_id` missing; `PUT`s the role. |
-| `POST /roles/delete/role` | `{ role_id }` | `400` if missing; deletes the role. |
-| `GET /lookup/user` | `q` | Proxies to LDAP user lookup, returning just an array of usernames (`400` on upstream failure). |
-| `GET /lookup/group` | `q` | Proxies to LDAP group lookup, returning the raw upstream array. |
+The legacy server-mediated proxy routes `/core/*`, `/dictionary_service/*` and
+`/authentication_service/*` (`routes/core.js`, `dictService.js`, `authService.js`) were removed in
+the ui scope-audit round (UI-03): nothing in the Vue client called them, and the role routes dropped
+`venue_group_id`. Those paths now return the 404 page.
 
 ### `src/routes/fileServer.js` / `src/routes/clientProxy.js`
 
 Not application routes but **generic reverse proxies** — see [Server](Server.md#route-modules)
 and [Architecture](Architecture.md) for prefixes and behavior.
+
+`GET /file_server/<bucket>/<path>` (after `loginRequired`) answers with an `X-Accel-Redirect` to
+NGINX's internal `/file_server_internal/` location. The path is refused (404 page) when it is empty,
+contains a `.` or `..` segment, a backslash or a control character, or, when `MEDIA_BUCKET` is set,
+does not start with that bucket. Empty segments (`//`) are dropped, and every segment is
+percent-encoded again for NGINX, so file names with spaces, `%`, `?` or `#` are served as files.
 
 ## Client API layer
 
@@ -114,18 +91,15 @@ Representative functions (not exhaustive — see each file for the full list):
   `move`, `copy`, `refresh`, `status`, `search`, `break_points`, `switch_wait_flag`, ...).
 - **`comments.js`** — element/execution comment thread CRUD, used by `comments-store.js`.
 - **`dictionary.js`** (25 KB) — SSE/flight dictionary CRUD, cmd/evr/eha browsing — client-side
-  counterpart to `dictService.js`'s server routes, but note most dictionary calls go **directly**
-  to `/dict_server/...` rather than through the server's `/dictionary_service` routes (compare
-  `dict-urls.js` prefixes against `dictService.js`'s narrower lookup/parser-update surface).
+  counterpart to the removed `dictService.js` server routes; all dictionary calls go **directly**
+  to `/dict_server/...`.
 - **`venue.js`** — venue CRUD/status, consumed by `dashboard-store.js`/`venue-detail-store.js`.
 - **`admin.js`** — role/permission/venue-group admin operations, calling `admin-urls.js`
-  endpoints (separate from `authService.js`'s server-side role routes — verify which is
-  authoritative before modifying either).
+  endpoints.
 - **`report.js`**, **`search.js`** — report generation and cross-execution search, targeting
   `REPORT_API_URL`/`SEARCH_API_URL` via the `/report_server`/`/search_server` proxy prefixes.
 - **`auth.js`** — `getUsers(userName)`, `getLdapUsers(userName)`, `getLdapGroups(groupName)`,
-  all calling `/auth_server/api/v2/...` directly (bypassing the server's
-  `authService.js` LDAP lookup routes entirely — these hit NGINX/`clientProxy.js` instead).
+  all calling `/auth_server/api/v2/...` directly (NGINX/`clientProxy.js`).
 
 ### URL builder modules
 

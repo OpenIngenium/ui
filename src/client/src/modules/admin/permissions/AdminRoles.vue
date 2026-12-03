@@ -31,6 +31,8 @@
                     >
                     </ing-table>
 
+                    <feedback-modal></feedback-modal>
+
                     <!-- Add Role Modal -->
                     <add-role-modal
                         v-if="showAddRoleModal"
@@ -51,6 +53,7 @@
     import Sidebar from '../Sidebar.vue';
     import AddRoleModal from './AddRoleModal.vue';
     import RoleActionsDropdown from './RoleActionsDropdown.vue';
+    import FeedbackModal from '../../common/FeedbackModal.vue';
     import { mapGetters, mapActions } from 'vuex';
 
     import adminApi from '../../../api/admin';
@@ -60,7 +63,8 @@
         components: {
             'sidebar': Sidebar,
             'ing-table': IngTable,
-            'add-role-modal': AddRoleModal
+            'add-role-modal': AddRoleModal,
+            'feedback-modal': FeedbackModal
         },
         data() {
             return {

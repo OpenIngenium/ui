@@ -88,7 +88,11 @@ const actions = {
         await adminApi.createRole(role);
     },
     async deleteRole({commit}, role_id) {
-        await adminApi.deleteRole(role_id);
+        try {
+            await adminApi.deleteRole(role_id);
+        } catch (error) {
+            commit('receiveFeedback', {type: 'error', errorObj: error});
+        }
     },
     async editRole({commit}, { roleId, role }) {
         return await adminApi.editRole(roleId, role);

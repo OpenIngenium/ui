@@ -76,6 +76,26 @@ test('IngeniumUser.isAdmin returns false when admin scope is absent', () => {
   assert.strictEqual(user.isAdmin(), false);
 });
 
+test('IngeniumUser.isAdmin accepts object scopes ({scope, venue_group_id}) as issued by the auth service', () => {
+  const { IngeniumUser } = loadIngeniumUser();
+  const admin = new IngeniumUser(signToken({
+    username: 'a',
+    scopes: [{ scope: 'basic', venue_group_id: '' }, { scope: 'admin', venue_group_id: '' }],
+  }));
+  const notAdmin = new IngeniumUser(signToken({
+    username: 'b',
+    scopes: [{ scope: 'basic', venue_group_id: '' }, { scope: 'execute:wsts', venue_group_id: 'g1' }],
+  }));
+  assert.strictEqual(admin.isAdmin(), true);
+  assert.strictEqual(notAdmin.isAdmin(), false);
+});
+
+test('IngeniumUser.isAdmin is false when the token has no scopes claim or null entries', () => {
+  const { IngeniumUser } = loadIngeniumUser();
+  assert.strictEqual(new IngeniumUser(signToken({ username: 'c' })).isAdmin(), false);
+  assert.strictEqual(new IngeniumUser(signToken({ username: 'd', scopes: [null, {}] })).isAdmin(), false);
+});
+
 test('IngeniumUser.decodeAccessJwt caches the decoded payload (only decodes once)', () => {
   const { IngeniumUser } = loadIngeniumUser();
   const token = signToken({ username: 'mrkhan', scopes: [] });

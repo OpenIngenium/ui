@@ -21,7 +21,7 @@
         </template>
 
         <template slot="footer">
-            <button type="button" :disabled="!editMode" class="btn btn-primary pull-left" @click="handleSave()">Save</button>
+            <button type="button" :disabled="!editMode || !hasEditableColumns" class="btn btn-primary pull-left" @click="handleSave()">Save</button>
             <button type="button" class="btn btn-secondary pull-left" @click="handleClose()">Cancel</button>
         </template>
     </ing-modal>
@@ -627,6 +627,10 @@
                     });
                 }
                 return columns;
+            },
+            hasEditableColumns: function() {
+                const columns = this.gridColumns;
+                return columns.length === 0 || columns.some(column => !column.readOnly);
             },
             contextMenuItems: function() {
                 if (this.disableFields) {

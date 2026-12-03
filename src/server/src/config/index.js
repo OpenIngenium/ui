@@ -105,6 +105,8 @@ module.exports = {
   REPORT_API_URL,
   SEARCH_API_URL,
 
+  MEDIA_BUCKET: env('MEDIA_BUCKET', ''),
+
   // Live execution status updates (socket.io/WebSocket, client calls /execution_monitor directly)
   EXECUTION_MONITOR_URL,
 

@@ -109,6 +109,18 @@ export function isAdmin() {
     return scopeNames.includes('admin');
 }
 
+export function hasAnyScope(names) {
+    return getUserScopes().some(scope => names.includes(scope.scope));
+}
+
+export function hasBasic() {
+    return hasAnyScope(['basic']);
+}
+
+export function hasExecuteScope() {
+    return getUserScopes().some(scope => typeof scope.scope === 'string' && scope.scope.startsWith('execute:'));
+}
+
 export function upperCase(str) {
     return isUndefinedOrNull(str) ? str : str.toUpperCase();
 }

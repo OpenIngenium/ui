@@ -42,9 +42,6 @@ src/server/
 │   ├── routes/
 │   │   ├── login.js              /login, /logout, /renew (talks to Auth service)
 │   │   ├── pages.js               SPA page-shell routes (one per client bundle)
-│   │   ├── core.js                /core/* — execution update/close/resume/halt proxy endpoints
-│   │   ├── dictService.js         /dictionary_service/* — cmd/evr/eha lookups, parser updates
-│   │   ├── authService.js         /authentication_service/* — roles CRUD, LDAP user/group lookup
 │   │   ├── fileServer.js          /file_server/* — proxies uploaded file content
 │   │   └── clientProxy.js         /core_server, /auth_server, /dict_server, /report_server,
 │   │                              /search_server, /execution_monitor — direct

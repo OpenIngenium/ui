@@ -70,7 +70,7 @@ test` config) additionally writes a JUnit XML report (`unit-junit.xml`) and a
 **Location:** `src/server/test/**/*.test.js`, mirroring
 `src/` exactly: `config/index.test.js`, `lib/{asyncHandler,httpClient,ingeniumUser}.test.js`,
 `middleware/{auth,csrf,loginRequired,session,templateLocals}.test.js`,
-`routes/{authService,clientProxy,core,dictService,fileServer,login,pages}.test.js`.
+`routes/{clientProxy,fileServer,login,pages}.test.js`, `legacyRoutes.test.js`.
 
 **Helpers:** `test/helpers/loadConfig.js` and `loadWithEnv.js` re-`require()` the config module
 under controlled env vars (since `config/index.js` reads `process.env` once at module-load

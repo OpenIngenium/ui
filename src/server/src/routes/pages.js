@@ -17,7 +17,10 @@ router.get('/', (req, res) => {
 // functions (manage_venues_page, manage_roles_page, etc.) and their templates were dead code
 // - not referenced by any URL - so they were intentionally not ported.
 router.get(/^\/admin(\/.*)?$/, (req, res) => {
-  res.render('spa/admin', { admin_js_bundle: config.ADMIN_JS_BUNDLE });
+  if (!req.user || !req.user.isAdmin()) {
+    return res.status(403).render('403');
+  }
+  return res.render('spa/admin', { admin_js_bundle: config.ADMIN_JS_BUNDLE });
 });
 
 router.get('/authoring/:procedureId/:version', (req, res) => {

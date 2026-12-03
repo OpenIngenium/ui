@@ -1,6 +1,10 @@
 <!-- eslint-disable vue/html-self-closing -->
 <template>
     <div class="control-section">
+        <div v-if="!canSearch" class="alert alert-warning" role="alert">
+            You don't have permission to use Search.
+        </div>
+        <template v-if="canSearch">
         <div class="row">
             <div class="col-md-12">
                 <div :style="{display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginBottom: '15px'}">
@@ -94,6 +98,7 @@
         <save-rule-modal :showModal="showSaveRuleModal" @close="showSaveRuleModal=false" @save="saveRule"></save-rule-modal>
         <!--Load Rule Modal-->      
         <load-rule-modal :showModal="showLoadRuleModal" :loadSaveRule="savedRules" @close="showLoadRuleModal=false" @load="loadRule" @delete="deleteRule"></load-rule-modal>
+        </template>
         <spinner-modal v-if="spinner"></spinner-modal>
         <feedback-modal></feedback-modal>
     </div>
@@ -113,7 +118,7 @@
     import SpinnerModal from "../common/SpinnerModal.vue";
     import FeedbackModal from '../common/FeedbackModal.vue';
     import reportApi from '../../api/report';
-    import {forceFileDownload} from "../common/utils";
+    import {forceFileDownload, hasBasic} from "../common/utils";
     import { mapActions } from "vuex";
 
     export default {
@@ -173,13 +178,17 @@
                     { label: 'Execution', value: 'element' },
                 ],
                 dataOptionSelected: 'all',
-                spinner: false
+                spinner: false,
+                permissionDenied: false
             };
         },
         created() {
             this.loadRuleFromURL();
         },
         computed:{
+            canSearch: function() {
+                return hasBasic() && !this.permissionDenied;
+            },
             isDisableSearch:function() {
                 if( this.importRules.rules.length == 0 || this.isInvalid) {
                     return true;
@@ -195,12 +204,28 @@
             ...mapActions([
                 "displayFeedback"
             ]),
+            handleError: function(error, pageLevel = true) {
+                if (pageLevel && error && error.response && error.response.status === 403) {
+                    this.permissionDenied = true;
+                } else {
+                    this.displayFeedback({ type: 'error', errorObj: error });
+                }
+            },
             loadRuleFromURL: async function() {
                 const urlParams = new URLSearchParams(window.location.search);
                 const id = urlParams.get('id');
                 if (id) {
-                    const response = await searchApi.getQueryBuilder(id);
-                    this.importRules = response.data.pop().queryBuilderParams;
+                    try {
+                        const response = await searchApi.getQueryBuilder(id);
+                        const saved = response && Array.isArray(response.data) ? response.data.pop() : null;
+                        if (saved && saved.queryBuilderParams) {
+                            this.importRules = saved.queryBuilderParams;
+                        } else {
+                            this.displayFeedback({ type: 'warning', messageObj: { message: 'Saved search not found.' } });
+                        }
+                    } catch (error) {
+                        this.handleError(error);
+                    }
                 } 
             },
             checkRulesValidation:function(rules) {
@@ -226,8 +251,13 @@
             },
             getSavedRule: async function() {
                 this.showLoadRuleModal = true;
-                const response = await searchApi.getAllQueryBuilder();
-                this.savedRules = response.data;
+                try {
+                    const response = await searchApi.getAllQueryBuilder();
+                    this.savedRules = response.data;
+                } catch (error) {
+                    this.showLoadRuleModal = false;
+                    this.handleError(error);
+                }
             },
             loadRule: function({queryBuilderParams}) {
                 this.showLoadRuleModal = false;
@@ -235,15 +265,23 @@
             },
             deleteRule: async function({id}) {
                 this.showLoadRuleModal = false;
-                await searchApi.deleteQueryBuilder(id);
+                try {
+                    await searchApi.deleteQueryBuilder(id);
+                } catch (error) {
+                    this.handleError(error, false);
+                }
             },
             saveRule: async function({name, description}) {
                 this.showSaveRuleModal = false;
-                await searchApi.saveQueryBuilder({
-                    name, 
-                    description,
-                    queryBuilderParams: this.$refs.queryBuilder.importedRules
-                });
+                try {
+                    await searchApi.saveQueryBuilder({
+                        name, 
+                        description,
+                        queryBuilderParams: this.$refs.queryBuilder.importedRules
+                    });
+                } catch (error) {
+                    this.handleError(error, false);
+                }
             },
             tableCallback: async function({limit, offset}) {
                 try {
@@ -262,7 +300,7 @@
                         this.spinner = false;
                     }
                 } catch (error) {
-                    this.displayFeedback({ type: 'error', errorObj: error });
+                    this.handleError(error);
                     this.spinner = false;
                 }
             },
@@ -280,7 +318,7 @@
                     this.spinner = false;
                     this.enableReport = true;
                 } catch (error) {
-                    this.displayFeedback({ type: 'error', errorObj: error });
+                    this.handleError(error);
                     this.spinner = false;
                 }
             },      

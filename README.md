@@ -118,7 +118,7 @@ The server renders one SPA shell per client bundle. Main routes (see
 | `GET /project_configuration/*` | `project-config` |
 | `GET /reporting` | `reporting` |
 | `GET /search` | `search` |
-| `GET /admin` and `/admin/*` | `admin` |
+| `GET /admin` and `/admin/*` | `admin` (403 unless the token has the `admin` scope) |
 
 All routes except `/login`, `/logout`, `/renew`, and `/static/*` require an authenticated session
 (a valid `access_token` cookie). See [docs/API-Reference.md](docs/API-Reference.md) for
@@ -153,6 +153,7 @@ in [`src/server/.env.example`](src/server/.env.example), parsed in
 | `REPORT_API_URL` | *(none)* | Report generation service. |
 | `SEARCH_API_URL` | *(none)* | Cross-execution search service. |
 | `EXECUTION_MONITOR_URL` | *(none)* | Live execution status via socket.io/WebSocket. |
+| `MEDIA_BUCKET` | *(empty)* | Optional. When set, `/file_server/*` only serves paths under this bucket (use core_server's `MEDIA_BUCKET` value). Empty skips the check. |
 | `*_JS_BUNDLE` (11 vars, e.g. `DASHBOARD_JS_BUNDLE`) | plain bundle filenames | Override if your build emits hashed/timestamped filenames (see [`js_filename_to_env.sh`](js_filename_to_env.sh)). |
 
 ## Project Structure
