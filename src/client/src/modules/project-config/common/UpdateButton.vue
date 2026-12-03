@@ -1,5 +1,6 @@
 <template>
     <button
+        :disabled="!$can('update', 'Configuration_Management')"
         type="button"
         class="btn btn-light"
         @click="$emit('tableEvent', {action: 'updateVersion', data: version})">
