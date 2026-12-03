@@ -44,8 +44,7 @@ diagram):
 6. **`loginRoutes.router`** mounted at `/` — `/login`, `/logout`, `/renew` are exempt from the
    auth gate below.
 7. **`loginRequired`** — everything registered after this line requires an authenticated user.
-8. `mountFileServerRoutes(app)`, then `/core`, `/dictionary_service`, `/authentication_service`,
-   then `pagesRoutes` at `/`.
+8. `mountFileServerRoutes(app)`, then `pagesRoutes` at `/`.
 9. 404 handler → `csrfErrorHandler` → generic error handler.
 
 ## Config module
@@ -83,10 +82,7 @@ Notable derived/config values:
 | File | Mounted at | Purpose |
 |---|---|---|
 | `routes/login.js` | `/` (public) | `GET/POST /login`, `GET /logout`, `GET /renew`. See [Data-Flow](Data-Flow.md#login) and [API-Reference](API-Reference.md#server-routes). |
-| `routes/pages.js` | `/` (auth required) | Renders the EJS shell for each SPA bundle. See [API-Reference](API-Reference.md#server-routes). |
-| `routes/core.js` | `/core` | Execution description update, close, resume, halt — thin proxies to the Core API with the caller's Bearer token attached. |
-| `routes/dictService.js` | `/dictionary_service` | cmd/evr/eha name lookups and dictionary parser updates against the Dictionary service. |
-| `routes/authService.js` | `/authentication_service` | Role CRUD and LDAP user/group lookup against the Auth service. |
+| `routes/pages.js` | `/` (auth required) | Renders the EJS shell for each SPA bundle; `/admin*` answers `403` unless the token has the `admin` scope. See [API-Reference](API-Reference.md#server-routes). |
 | `routes/clientProxy.js` | `/core_server`, `/auth_server`, `/dict_server`, `/report_server`, `/search_server`, `/execution_monitor` | Reverse-proxies the prefixes the **browser** calls directly, mirroring what NGINX does in production. `/dict_server` intentionally keeps its prefix (`stripPrefix: false`) because the CI dictionary host serves at that path; `/execution_monitor` is proxied with `ws: true` for the socket.io WebSocket. |
 
 All async route handlers are wrapped in `asyncHandler()` (`lib/asyncHandler.js`) so a rejected
@@ -102,7 +98,7 @@ promise reaches Express's `next(err)` instead of crashing the process.
   network failure, it constructs a **new, credential-free** `Error` rather than propagating the
   raw axios error (whose `.config`/`.request` can carry `Authorization` headers or POST bodies).
 - **`ingeniumUser.js`** — `IngeniumUser` wraps a raw JWT string. All getters
-  (`getUsername`, `isAdmin`, `getAccessExpiration`, `getPermissions`, `getRoles`, ...) lazily
+  (`getUsername`, `isAdmin` (true when a scope, as an `{scope, venue_group_id}` object or a plain string, is `admin`), `getAccessExpiration`, `getPermissions`, `getRoles`, ...) lazily
   call `decodeAccessJwt()`, which runs `jwt.verify(access, AUTH_PUBLIC_PEM, { algorithms: ['RS256'] })`
   and memoizes the decoded payload. `IngeniumAnonymousUser extends IngeniumUser` and overrides
   `isAuthenticated()` to always return `false`.
@@ -134,7 +130,7 @@ every request, including `/static`, straight to this `ui` container.
 `src/server/test/` mirrors `src/server/src/` 1:1 — `config/index.test.js`,
 `lib/{asyncHandler,httpClient,ingeniumUser}.test.js`,
 `middleware/{auth,csrf,loginRequired,session,templateLocals}.test.js`,
-`routes/{authService,clientProxy,core,dictService,fileServer,login,pages}.test.js`, plus
+`routes/{clientProxy,fileServer,login,pages}.test.js`, `legacyRoutes.test.js`, plus
 `test/helpers/{loadConfig,loadWithEnv}.js` for re-requiring the config module under different
 env vars. See [Testing](Testing.md#server-tests) for how to run these.
 
