@@ -56,7 +56,11 @@ async function createRole(role) {
         /* eslint-disable no-console */
         console.error(`createRole error`, error);
         /* eslint-enable no-console */
-        return null;
+        if (error.response && error.response.data && error.response.data.message) {
+            return Promise.reject(error.response.data.message);
+        } else {
+            return Promise.reject('Failed to create role');
+        }
     }
 }
 
