@@ -43,10 +43,7 @@ flowchart TB
     Views -- "served HTML + bundle <script> tag" --> Browser
     StaticFiles -- "Vue bundle assets" --> Browser
 
-    Browser -- "/core, /dictionary_service,\n/authentication_service (server-mediated)" --> App
-    App -- "axios (httpClient.js)" --> Core
-    App --> Auth
-    App --> Dict
+    App -- "axios (httpClient.js): login, logout, renew" --> Auth
 
     Browser -- "/core_server, /auth_server, /dict_server,\n/report_server, /search_server,\n/execution_monitor\n(direct browser calls)" --> NGINX
     NGINX --> Proxy
@@ -60,12 +57,10 @@ flowchart TB
 
 **Key fact (observed):** the client calls backend services **two different ways**:
 
-1. **Server-mediated** — a small set of calls go to the `ui` server's own routes
-   (`/core`, `/dictionary_service`, `/authentication_service`), which
-   attach the user's Bearer token and forward the request via
-   `src/server/src/lib/httpClient.js`. See
-   `src/server/src/routes/core.js`,
-   `dictService.js`, `authService.js`.
+1. **Server-mediated** — only login, logout and token renewal go to the `ui` server's own routes,
+   which call the auth service through `src/server/src/lib/httpClient.js`. (The former `/core`,
+   `/dictionary_service` and `/authentication_service` proxy routes were removed in the ui
+   scope-audit round, UI-03.)
 2. **Direct browser calls** — most client API modules
    (`src/client/src/api/*.js`) call path prefixes like
    `/core_server/api/v5/...` directly from the browser. In production these are resolved by
@@ -111,7 +106,7 @@ flowchart LR
     subgraph Server["src/server (Express)"]
         AppJs["app.js\n(middleware pipeline)"]
         Middleware["middleware/*\n(auth, session, csrf, loginRequired, templateLocals)"]
-        Routes["routes/*\n(login, pages, core, dictService,\nauthService, fileServer, clientProxy)"]
+        Routes["routes/*\n(login, pages, fileServer, clientProxy)"]
         Lib["lib/*\n(httpClient, ingeniumUser, asyncHandler)"]
         Views["views/*.ejs\n(login, 403/404, spa/* shells)"]
     end
@@ -216,10 +211,7 @@ flowchart TD
     LoginRoutes --> LoginRequired{"loginRequired\n(authenticated or exempt path?)"}
     LoginRequired -- "no" --> Redirect["302 → /login?next=..."]
     LoginRequired -- "yes" --> FileServer["mountFileServerRoutes (/file_server proxy)"]
-    FileServer --> Core["/core"]
-    Core --> DictSvc["/dictionary_service"]
-    DictSvc --> AuthSvc["/authentication_service"]
-    AuthSvc --> Pages["/  → pagesRoutes (SPA shells)"]
+    FileServer --> Pages["/  → pagesRoutes (SPA shells; /admin* only for admins)"]
     Pages --> NotFound["404 handler"]
     NotFound --> CsrfErr["csrfErrorHandler"]
     CsrfErr --> ErrorHandler["generic error handler\n(logs message+stack only, 500 JSON)"]
