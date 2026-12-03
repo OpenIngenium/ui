@@ -394,7 +394,7 @@ describe("IngElement.vue redline/consistency computeds", () => {
         "ing-element": inert, "section-element": inert, "ing-spinner": inert
     };
 
-    function build({keys = {}, redline = {}, step = {}, elementMap, mode = "execution", canParticipate = true} = {}) {
+    function build({keys = {}, redline = {}, step = {}, elementMap, mode = "execution", canParticipate = true, procedureDetails = {}} = {}) {
         const elementKeys = {
             procedure_title: "", procedure_modification_status: "NONE", number: "1",
             executed: false, executable: "", consistency_flag: "CONSISTENT", run_for_score: false,
@@ -439,7 +439,7 @@ describe("IngElement.vue redline/consistency computeds", () => {
                 bulkRedlineElementIds: () => [],
                 elemDiffs: () => ({}),
                 copyParams: () => ({}),
-                procedureDetails: () => ({}),
+                procedureDetails: () => procedureDetails,
                 procedureTagsObj: () => ({}),
                 executionTags: () => ({}),
                 stepPaletteBuiltIn: () => [],
@@ -463,6 +463,33 @@ describe("IngElement.vue redline/consistency computeds", () => {
         });
         return {wrapper, actionSpies};
     }
+
+    describe("Replace element button lock gate", () => {
+        function asUser(username) {
+            const b64 = (obj) => window.btoa(JSON.stringify(obj)).replace(/=+$/, "");
+            document.cookie = `access_token=${b64({alg: "HS256", typ: "JWT"})}.${b64({username, scopes: []})}.sig`;
+        }
+
+        afterEach(() => {
+            document.cookie = "access_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+        });
+
+        it("is enabled when the working copy is unlocked or locked by me, disabled when locked by someone else", () => {
+            asUser("alice");
+            expect(build({mode: "authoring", procedureDetails: {}}).wrapper.vm.replaceLockedByOther).toBe(false);
+            expect(build({mode: "authoring", procedureDetails: {locked_by: ""}}).wrapper.vm.replaceLockedByOther).toBe(false);
+            expect(build({mode: "authoring", procedureDetails: {locked_by: "alice"}}).wrapper.vm.replaceLockedByOther).toBe(false);
+            expect(build({mode: "authoring", procedureDetails: {locked_by: "bob"}}).wrapper.vm.replaceLockedByOther).toBe(true);
+        });
+
+        it("renders the button disabled only when locked by someone else", () => {
+            asUser("alice");
+            const locked = build({mode: "authoring", procedureDetails: {locked_by: "bob"}}).wrapper;
+            expect(locked.find("button[title='Click to \"replace\" the element using the source of copy']").attributes("disabled")).toBeDefined();
+            const free = build({mode: "authoring", procedureDetails: {locked_by: "alice"}}).wrapper;
+            expect(free.find("button[title='Click to \"replace\" the element using the source of copy']").attributes("disabled")).toBeUndefined();
+        });
+    });
 
     it("showModify is true only for ORIGINAL/MODIFIED", () => {
         expect(build({keys: {procedure_modification_status: "ORIGINAL"}}).wrapper.vm.showModify).toBe(true);
