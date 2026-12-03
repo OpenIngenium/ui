@@ -110,6 +110,7 @@
                         </button>
                         <button
                             v-if="showReplaceElementButton"
+                            :disabled="replaceLockedByOther"
                             class="step-button ing-tooltip"
                             data-toggle="tooltip"
                             data-placement="top"
@@ -377,6 +378,7 @@
 
     import {commonTimestampWithTimezone, doyTimestamp, titlecase} from "../common/filters";
     import {getElementDisplayName} from "../common/elem_types";
+    import {getUsername} from "../common/utils";
     let TOOLTIPS = require('../common/tooltip-config');
 
     export default {
@@ -463,6 +465,10 @@
             },
             showReplaceElementButton:   function() {
                 return this.mode === 'authoring' ? true : false;
+            },
+            replaceLockedByOther: function() {
+                const lockedBy = this.procedureDetails ? this.procedureDetails.locked_by : '';
+                return !!lockedBy && lockedBy !== getUsername();
             },
             consistencyFlag: function() {
                 return this.elementKey(this.stepData.elem_id, "consistency_flag");
