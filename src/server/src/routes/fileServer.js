@@ -16,12 +16,25 @@
  * this Node process) streams the (potentially large) file bytes from the upstream file server.
  */
 const express = require('express');
+const config = require('../config');
 
 const router = express.Router();
 
-router.get(/^\/(.*)/, (req, res) => {
-  res.set('X-Accel-Redirect', `/file_server_internal/${req.params[0]}`);
-  res.end();
+// eslint-disable-next-line no-control-regex
+const UNSAFE_CHARS = /[\\\u0000-\u001f\u007f]/;
+
+function safeSegments(rawPath) {
+  const segments = rawPath.split('/').filter((s) => s !== '');
+  if (segments.length === 0 || segments.some((s) => s === '.' || s === '..' || UNSAFE_CHARS.test(s))) return null;
+  if (config.MEDIA_BUCKET && segments[0] !== config.MEDIA_BUCKET) return null;
+  return segments;
+}
+
+router.get(/^\/(.*)/, (req, res, next) => {
+  const segments = safeSegments(req.params[0]);
+  if (!segments) return next();
+  res.set('X-Accel-Redirect', `/file_server_internal/${segments.map(encodeURIComponent).join('/')}`);
+  return res.end();
 });
 
 module.exports = router;
