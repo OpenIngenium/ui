@@ -70,11 +70,16 @@
         computed: {
             currentStatus:{
                 get(){
-                    return this.prepopulateData.status;
+                    return this.selectedStatus || this.prepopulateData.status;
                 },
                 set(value) {
                     this.selectedStatus = value;
                 }
+            }
+        },
+        watch: {
+            prepopulateData: function() {
+                this.selectedStatus = "";
             }
         },
         methods: {
@@ -84,7 +89,7 @@
             },
             submit: async function() {
                 this.$emit('confirm', {
-                    status: this.selectedStatus
+                    status: this.currentStatus
                 });
             },
         }
