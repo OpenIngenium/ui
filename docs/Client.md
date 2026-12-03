@@ -165,7 +165,7 @@ built-in step defs (`augmentStepWithBuiltInElementMap`) and custom-script defs
   menus/popovers).
 - **`utils.js`** (34 KB) — grab-bag of shared helpers, notably the JWT-cookie readers used for
   client-side auth/authorization: `getJwt()` (reads the `access_token` cookie),
-  `isLoggedIn()`, `getUsername()`, `getRoles()`, `getUserScopes()`, `isAdmin()` (all via
+  `isLoggedIn()`, `getUsername()`, `getRoles()`, `getUserScopes()`, `isAdmin()`, `hasBasic()`, `hasExecuteScope()`, `hasAnyScope(names)` (all via
   `jwt_decode`, i.e. **decoding only, no signature check** — the client trusts the cookie was
   already verified server-side at login/renewal time).
 - **`abilities.js`** — `defineAbilityFor(scopes)` builds a CASL `Ability` instance from the
