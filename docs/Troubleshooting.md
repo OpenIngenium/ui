@@ -35,17 +35,6 @@ asset `src/server/static/js/global.min.js`, which was not source-inspected as pa
 documentation effort (it is a bundled third-party/legacy artifact, not first-party source). See
 [Data-Flow](Data-Flow.md#token-renewal).
 
-## Dictionary file upload endpoints return 404
-
-`src/server/src/routes/dictService.js` only implements cmd/evr/eha **lookups**, dictionary
-**delete**, and parser **updates**. A code comment (`dictService.js:96-100`) explicitly notes
-that the old Django dictionary/SSE/flight-dictionary **upload** endpoints (multipart `.xml`/
-`.tar` file uploads) were intentionally not ported, pending a dependency decision (e.g.
-`multer`) and testing against the real Dictionary service. If a project-configuration
-dictionary-upload flow 404s against `/dictionary_service/...`, this is why — check whether the
-client actually calls the Dictionary service directly (`/dict_server/...`, per
-[API-Reference](API-Reference.md#client-api-layer)) instead before assuming it's broken.
-
 ## A drag-and-drop spec is skipped / fails under headless test runs
 
 `test/unit/specs/execution/IngElementWrapper.spec.js` is explicitly excluded in both
