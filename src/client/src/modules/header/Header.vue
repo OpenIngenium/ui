@@ -36,7 +36,7 @@
                             'current-page': isProjectConfig
                         }" @click="this.toggleSubMenu" style="cursor: pointer;">Project Configuration <span class="caret"></span></a>
                         </li>
-                        <li><a :class="{
+                        <li v-if="hasBasic"><a :class="{
                             'current-page': isReporting
                         }" href="/reporting">Reports</a></li>
                         <li v-if="hasBasic"><a :class="{
