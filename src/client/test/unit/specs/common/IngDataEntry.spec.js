@@ -186,6 +186,24 @@ describe("IngDataEntry.vue", () => {
         expect(wrapper.emitted("dataEntryEvent")[0][0]).toEqual({type: "showModal", val: false, save: false});
     });
 
+    it("hasEditableColumns is false only when every column is read-only", () => {
+        expect(build({mode: "execution", props: {disableFields: false, canDisableExecuteField: false}}).wrapper.vm.hasEditableColumns).toBe(true);
+        expect(build({mode: "execution", props: {disableFields: true, canDisableExecuteField: false}}).wrapper.vm.hasEditableColumns).toBe(true);
+        expect(build({mode: "execution", props: {disableFields: false, canDisableExecuteField: true}}).wrapper.vm.hasEditableColumns).toBe(true);
+        expect(build({mode: "execution", props: {disableFields: true, canDisableExecuteField: true}}).wrapper.vm.hasEditableColumns).toBe(false);
+        expect(build({mode: "execution", props: {columnInfos: []}}).wrapper.vm.hasEditableColumns).toBe(true);
+    });
+
+    it("hasEditableColumns follows a later change of disableFields", async() => {
+        const {wrapper} = build({mode: "execution", props: {disableFields: false, canDisableExecuteField: true}});
+        wrapper.setProps({disableFields: true});
+        await wrapper.vm.$nextTick();
+        expect(wrapper.vm.hasEditableColumns).toBe(false);
+        wrapper.setProps({disableFields: false});
+        await wrapper.vm.$nextTick();
+        expect(wrapper.vm.hasEditableColumns).toBe(true);
+    });
+
     it("handleSave dispatches the configured method and emits a save event", () => {
         const {wrapper, actions} = build({mode: "authoring"});
         wrapper.vm.gridRef = {getData: () => [[5, "EQUAL", "10", ""]]};
