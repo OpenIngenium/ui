@@ -14,6 +14,9 @@ import {
     getRoles,
     getUserScopes,
     isAdmin,
+    hasAnyScope,
+    hasBasic,
+    hasExecuteScope,
     upperCase,
     isUndefinedOrNull,
     toSnakeCase,
@@ -199,6 +202,23 @@ describe("common/utils.js", () => {
             clearAccessTokenCookie();
             setAccessTokenCookie(makeJwt({scopes: [{scope: "viewer"}]}));
             expect(isAdmin()).toBe(false);
+        });
+
+        it("hasBasic/hasAnyScope/hasExecuteScope read the scope names of the token", () => {
+            expect(hasBasic()).toBe(false);
+            expect(hasExecuteScope()).toBe(false);
+            expect(hasAnyScope(["admin"])).toBe(false);
+
+            setAccessTokenCookie(makeJwt({scopes: [{scope: "basic", venue_group_id: ""}, {scope: "config_mgmt", venue_group_id: ""}]}));
+            expect(hasBasic()).toBe(true);
+            expect(hasAnyScope(["config_mgmt", "admin"])).toBe(true);
+            expect(hasAnyScope(["admin"])).toBe(false);
+            expect(hasExecuteScope()).toBe(false);
+
+            clearAccessTokenCookie();
+            setAccessTokenCookie(makeJwt({scopes: [{scope: "execute:wsts", venue_group_id: "g1"}]}));
+            expect(hasExecuteScope()).toBe(true);
+            expect(hasBasic()).toBe(false);
         });
 
         it("isLoggedIn reflects token expiration", () => {
