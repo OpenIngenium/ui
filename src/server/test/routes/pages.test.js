@@ -6,14 +6,14 @@ const config = require('../../src/config');
 const { templateLocals } = require('../../src/middleware/templateLocals');
 const pagesRoutes = require('../../src/routes/pages');
 
-function buildApp() {
+function buildApp(user = { isAuthenticated: () => false, isAdmin: () => true }) {
   const app = express();
   app.set('view engine', 'ejs');
   app.set('views', config.VIEWS_DIR);
   // Real app.js always applies templateLocals before any page route - the view partials
   // (partials/head.ejs) depend on res.locals.APPLICATION_TITLE etc being set.
   app.use((req, res, next) => {
-    req.user = { isAuthenticated: () => false };
+    req.user = user;
     next();
   });
   app.use(templateLocals);
@@ -37,6 +37,28 @@ test('/admin and any /admin/* sub-path render the admin SPA shell', async () => 
   assert.ok(rootAdmin.text.includes(config.ADMIN_JS_BUNDLE));
   assert.strictEqual(subAdmin.status, 200);
   assert.ok(subAdmin.text.includes(config.ADMIN_JS_BUNDLE));
+});
+
+test('/admin and /admin/* return 403 for a user who is not an admin', async () => {
+  const app = buildApp({ isAuthenticated: () => true, isAdmin: () => false });
+  for (const url of ['/admin', '/admin/', '/admin/venues', '/admin/permissions/roles']) {
+    const res = await request(app).get(url);
+    assert.strictEqual(res.status, 403, url);
+    assert.ok(!res.text.includes(config.ADMIN_JS_BUNDLE), url);
+  }
+});
+
+test('/admin returns 403 when there is no user', async () => {
+  const res = await request(buildApp(null)).get('/admin');
+  assert.strictEqual(res.status, 403);
+});
+
+test('non-admin pages stay open to a user who is not an admin', async () => {
+  const app = buildApp({ isAuthenticated: () => false, isAdmin: () => false });
+  for (const url of ['/', '/procedures', '/executions', '/search', '/project_configuration/flight', '/reporting']) {
+    const res = await request(app).get(url);
+    assert.strictEqual(res.status, 200, url);
+  }
 });
 
 test('/authoring/:procedureId/:version renders the authoring SPA shell', async () => {
