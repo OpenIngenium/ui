@@ -189,7 +189,7 @@
             </div>
             <div class="row" style="margin-left:0px; margin-top:5px;">
                 <button 
-                    v-if="this.isAsRun && this.execution &&  (this.execution.status == 'CLOSED')"
+                    v-if="this.canReviewAsRun && this.execution &&  (this.execution.status == 'CLOSED')"
                     @click="approveAsRunModal = !approveAsRunModal"
                     type="button" 
                     class="btn btn-default"><span class="glyphicon glyphicon-thumbs-up"></span>&nbsp;Approve As-Run</button>
@@ -199,12 +199,12 @@
                     type="button" 
                     class="btn btn-default"><span class="glyphicon glyphicon-exclamation-sign"></span>&nbsp;Unfinalize</button>
                 <button 
-                    v-if="this.isAsRun && this.execution && this.execution.status == 'IN_REVIEW'"
+                    v-if="this.canReviewAsRun && this.execution && this.execution.status == 'IN_REVIEW'"
                     @click="dataReviewModal = !dataReviewModal"
                     type="button" 
                     class="btn btn-default"><span class="glyphicon glyphicon-thumbs-up"></span>&nbsp;Complete Closeout</button>
                 <button 
-                    v-if="this.isAsRun && this.execution && this.execution.status == 'IN_REVIEW'"
+                    v-if="this.canReviewAsRun && this.execution && this.execution.status == 'IN_REVIEW'"
                     @click="approveAsRunCallback('CLOSED')"
                     type="button" 
                     class="btn btn-default"><span class="glyphicon glyphicon-circle-arrow-left"></span>&nbsp;Undo As-Run Approval</button>
@@ -232,7 +232,7 @@
     import ParticipantsModal from "./ParticipantsModal.vue";
     //import dateformat from "dateformat";
     import reportApi from '../../../api/report';
-    import { isAdmin } from '../utils';
+    import { isAdmin, hasExecuteScope } from '../utils';
 
     export default {
         name: "Status",
@@ -438,6 +438,9 @@
             },
             isAdmin() {
                 return isAdmin();
+            },
+            canReviewAsRun() {
+                return this.isAsRun && (hasExecuteScope() || isAdmin());
             },
         },
         methods: {
