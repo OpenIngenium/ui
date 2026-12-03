@@ -66,10 +66,12 @@ Two independent, **not obviously reconciled**, authorization mechanisms exist.
 ### Server-side scopes
 
 Carried in the JWT's `scopes` claim, read via `IngeniumUser.getPermissions()`.
-`IngeniumUser.isAdmin()` checks for the literal scope value `'admin'`. Nothing in
-`src/server/src/routes/*.js` was observed to gate individual routes on specific scopes beyond
-`loginRequired`'s authenticated-or-not check — route-level scope enforcement, if any, appears to
-happen in the downstream microservices (Core/Auth/etc.), not in this server.
+`IngeniumUser.isAdmin()` is true when a scope (an `{scope, venue_group_id}` object, as issued by
+the auth service, or a plain string) is `admin`. `routes/pages.js` uses it to answer `/admin` and
+`/admin/*` with the `403` page for everyone else. No other server route gates on scopes beyond
+`loginRequired`'s authenticated-or-not check; route-level scope enforcement happens in the
+downstream microservices (Core/Auth/etc.), not in this server. `GET /file_server/*` refuses
+malformed paths and, when `MEDIA_BUCKET` is set, any path outside that bucket.
 
 ### Client-side authorization (CASL)
 
