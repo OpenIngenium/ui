@@ -86,9 +86,10 @@ describe("api/dictionary.js", () => {
         });
 
         it("getStepPaletteBuiltIn/Custom return response data", async() => {
-            stub("get", (s) => s.resolves({data: [{p: 1}]}));
+            const get = stub("get", (s) => s.resolves({data: [{p: 1}]}));
             expect(await dictionaryApi.getStepPaletteBuiltIn()).toEqual([{p: 1}]);
             expect(await dictionaryApi.getStepPaletteCustom()).toEqual([{p: 1}]);
+            expect(get.lastCall.args[1]).toEqual({params: {limit: 1000}});
         });
     });
 
