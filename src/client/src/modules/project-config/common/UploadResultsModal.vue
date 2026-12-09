@@ -41,7 +41,7 @@
                     <div class="col-xs-2">
                         <span v-if="expandErrorSection" class="glyphicon glyphicon-resize-small" @click="toggleExpandErrorSection()" :style="{color: 'orangered'}"></span>
                         <span v-else class="glyphicon glyphicon-resize-full" @click="toggleExpandErrorSection()" :style="{color: 'orangered'}"></span>
-                        <span class="glyphicon glyphicon-copy" :style="{color: 'orangered'}" :click="copyErrors()"></span>
+                        <span class="glyphicon glyphicon-copy" title="Copy all errors to clipboard" :style="{color: 'orangered', cursor: 'pointer'}" @click="copyErrors()"></span>
                     </div>
                     <!-- Error messages -->
                     <template v-if="expandErrorSection">
@@ -79,6 +79,7 @@
 
 <script>
     import IngModal from "../../common/IngModal.vue";
+    import {copyToClipboard} from "../../common/copy-to-clipboard";
     import {mapGetters} from "vuex";
     import _ from "lodash";
 
@@ -174,7 +175,7 @@
                 });
                 val += "}";
 
-                this.$copyText(val);
+                copyToClipboard(val);
             }
         }
     };

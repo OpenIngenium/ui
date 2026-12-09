@@ -198,6 +198,7 @@
             <div v-if="errorMessage" class="alert alert-danger" role="alert">
                 Error:
                 <pre>{{ errorMessage }}</pre>
+                <copy-error-button :text="`Error: ${errorMessage}`" small></copy-error-button>
             </div>
         </template>
         <template slot="footer">
@@ -220,6 +221,7 @@
 <script>
     import { mapActions, mapGetters } from "vuex";
     import IngModal from "../../common/IngModal.vue";
+    import CopyErrorButton from "../../common/CopyErrorButton.vue";
     import VueTypeaheadBootstrap from 'vue-typeahead-bootstrap';
     import authApi from "../../../api/auth";
     import {debounce, isEqual} from 'lodash';
@@ -233,6 +235,7 @@
         },
         components: {
             'ing-modal': IngModal,
+            'copy-error-button': CopyErrorButton,
             'vue-typeahead-bootstrap': VueTypeaheadBootstrap,
         },
         data() {
@@ -419,7 +422,7 @@
                     this.errorMessage = "";
                     this.close();
                 } catch (err) {
-                    this.errorMessage = err;
+                    this.errorMessage = (err && err.message) || `${err}`;
                 }
             },
             lookupLdapUsers: debounce(function() {

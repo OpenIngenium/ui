@@ -52,6 +52,11 @@
             </div>
         </template>
         <template slot="footer">
+            <copy-error-button
+                v-if='feedbackType === "error" || feedbackType === "warning"'
+                class="pull-left"
+                :text="fullErrorText">
+            </copy-error-button>
             <button
                 @click="hideFeedbackModal"
                 type="button"
@@ -64,12 +69,14 @@
 
 <script>
     import IngModal from "./IngModal.vue";
+    import CopyErrorButton from "./CopyErrorButton.vue";
     import { mapActions, mapGetters } from "vuex";
 
     export default {
         name: "FeedbackModal",
         components: {
-            IngModal
+            IngModal,
+            CopyErrorButton
         },
         methods: {
             ...mapActions([
@@ -84,7 +91,24 @@
                 "feedbackObject",
                 "feedbackType",
                 "showFeedbackModal",
-            ])
+            ]),
+            fullErrorText: function() {
+                const obj = this.feedbackObject || {};
+                const parts = [];
+                if (obj.message) {
+                    parts.push(`Message: ${`${obj.message}`.replace(/'/g, "")}`);
+                }
+                if (obj.details && (typeof obj.details !== "object" || Object.keys(obj.details).length)) {
+                    let details = obj.details;
+                    if (Array.isArray(details)) {
+                        details = details.map((d) => typeof d === "object" ? JSON.stringify(d, null, 2) : `${d}`).join("\n");
+                    } else if (typeof details === "object") {
+                        details = JSON.stringify(details, null, 2);
+                    }
+                    parts.push(`Details:\n${details}`);
+                }
+                return parts.join("\n\n");
+            }
         }
     };
 </script>

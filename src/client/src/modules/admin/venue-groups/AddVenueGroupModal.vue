@@ -26,7 +26,10 @@
                     <option value="INACTIVE">INACTIVE</option>
                 </select>
             </div>
-            <div v-if="errorMessage" style="color: red;">Error: {{ errorMessage }}</div>
+            <div v-if="errorMessage" style="color: red;">
+                Error: {{ errorMessage }}
+                <copy-error-button :text="`Error: ${errorMessage}`" small></copy-error-button>
+            </div>
         </template>
         <template slot="footer">
             <button type="button"
@@ -48,6 +51,7 @@
 <script>
     import { mapActions, mapGetters } from "vuex";
     import IngModal from "../../common/IngModal.vue";
+    import CopyErrorButton from "../../common/CopyErrorButton.vue";
 
     export default {
         name: "AddVenueGroupModal",
@@ -62,7 +66,8 @@
             }
         },
         components: {
-            'ing-modal': IngModal
+            'ing-modal': IngModal,
+            'copy-error-button': CopyErrorButton
         },
         data() {
             return {
