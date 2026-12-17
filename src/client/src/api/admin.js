@@ -85,6 +85,44 @@ async function editRole(role_id, role) {
     }
 }
 
+function apiKeyFailure(error, fallbackMessage) {
+    const message = error.response && error.response.data && error.response.data.message;
+    return Promise.reject(new Error(message || fallbackMessage));
+}
+
+async function getApiKeys(params) {
+    return await transport.get(authUrls.apiKeys(), { params });
+}
+
+/**
+ * Creates an API key. The returned object holds the full `key`, which the server never returns again.
+ */
+async function createApiKey(description) {
+    try {
+        const response = await transport.post(authUrls.apiKeys(), { description });
+        return response.data;
+    } catch (error) {
+        return apiKeyFailure(error, 'Failed to create API key');
+    }
+}
+
+async function updateApiKey(apiKeyId, description) {
+    try {
+        const response = await transport.put(authUrls.apiKey(apiKeyId), { description });
+        return response.data;
+    } catch (error) {
+        return apiKeyFailure(error, 'Failed to update API key');
+    }
+}
+
+async function deleteApiKey(apiKeyId) {
+    try {
+        await transport.delete(authUrls.apiKey(apiKeyId));
+    } catch (error) {
+        return apiKeyFailure(error, 'Failed to delete API key');
+    }
+}
+
 const adminApi = { 
     getUsers,
     getPermissions,
@@ -92,7 +130,11 @@ const adminApi = {
     getRole,
     createRole,
     deleteRole,
-    editRole
+    editRole,
+    getApiKeys,
+    createApiKey,
+    updateApiKey,
+    deleteApiKey
 };
 
 export default adminApi;

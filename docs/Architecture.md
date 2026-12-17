@@ -137,6 +137,10 @@ The repo defines **three build targets**, reflecting different deployment shapes
   location/name is not established by anything checked into this repo (see the "Unknown" note
   below). This image does **not** build the client or serve any files itself — it is a pure
   reverse proxy, since the `ui` container already serves `/static` via `express.static`.
+  One route there is not a plain pass-through: `/auth_server/api/v2/api_keys/token` (the MCP
+  servers' API key exchange) is served only to `ING_ANALYTICS_IP`, the Analytics Server VM where
+  the MCP servers run, and answered `403` to everyone else. The MCP servers' own public URLs
+  (one per server, for example `/mcp_dict_server/mcp`) are on the Analytics Server's nginx, not here.
 
 ```mermaid
 flowchart TB

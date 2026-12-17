@@ -83,7 +83,7 @@ Notable derived/config values:
 |---|---|---|
 | `routes/login.js` | `/` (public) | `GET/POST /login`, `GET /logout`, `GET /renew`. See [Data-Flow](Data-Flow.md#login) and [API-Reference](API-Reference.md#server-routes). |
 | `routes/pages.js` | `/` (auth required) | Renders the EJS shell for each SPA bundle; `/admin*` answers `403` unless the token has the `admin` scope. See [API-Reference](API-Reference.md#server-routes). |
-| `routes/clientProxy.js` | `/core_server`, `/auth_server`, `/dict_server`, `/report_server`, `/search_server`, `/execution_monitor` | Reverse-proxies the prefixes the **browser** calls directly, mirroring what NGINX does in production. `/dict_server` intentionally keeps its prefix (`stripPrefix: false`) because the CI dictionary host serves at that path; `/execution_monitor` is proxied with `ws: true` for the socket.io WebSocket. |
+| `routes/clientProxy.js` | `/core_server`, `/auth_server`, `/dict_server`, `/report_server`, `/search_server`, `/execution_monitor` | Reverse-proxies the prefixes the **browser** calls directly, mirroring what NGINX does in production. `/dict_server` intentionally keeps its prefix (`stripPrefix: false`) because the CI dictionary host serves at that path; `/execution_monitor` is proxied with `ws: true` for the socket.io WebSocket. `POST /auth_server/api/v2/api_keys/token` (the API key to JWT exchange) is **never proxied** by this dev server (it answers `404`): only MCP servers may call it, and in production NGINX serves it to the Analytics VM's IP only (`403` for everyone else). |
 
 All async route handlers are wrapped in `asyncHandler()` (`lib/asyncHandler.js`) so a rejected
 promise reaches Express's `next(err)` instead of crashing the process.

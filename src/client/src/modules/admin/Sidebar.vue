@@ -17,6 +17,10 @@
                 <span class="glyphicon glyphicon-tag"></span>
                 Procedure Labels
             </a>
+            <a href="/admin/api_keys" class="list-group-item">
+                <span class="glyphicon glyphicon-console"></span>
+                API Keys
+            </a>
         </div>
 
         <div class="list-group">

@@ -18,6 +18,12 @@ const authUrls = {
     },
     role: function(role_id) {
         return authServerUrl + "/roles/" + role_id;
+    },
+    apiKeys: function() {
+        return authServerUrl + "/api_keys";
+    },
+    apiKey: function(api_key_id) {
+        return authServerUrl + "/api_keys/" + api_key_id;
     }
 };
 

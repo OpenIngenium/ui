@@ -17,7 +17,9 @@ const state = {
     rolesCount: 0,
     debugEnabled: false,
     totalLabels: 0,
-    labels:[]
+    labels:[],
+    apiKeys: [],
+    totalApiKeys: 0
 };
 
 const getters = {
@@ -37,7 +39,9 @@ const getters = {
     permissionNameToId: state => state.permissionNameToId,
     debugEnabled: state => state.debugEnabled,
     totalLabels: state => state.totalLabels,
-    labels: state => state.labels
+    labels: state => state.labels,
+    apiKeys: state => state.apiKeys,
+    totalApiKeys: state => state.totalApiKeys
 };
 
 const actions = {
@@ -97,6 +101,20 @@ const actions = {
     async editRole({commit}, { roleId, role }) {
         return await adminApi.editRole(roleId, role);
     },
+    async fetchApiKeys({commit}, queryParams) {
+        const { data } = await adminApi.getApiKeys(queryParams);
+        commit("receiveApiKeys", data);
+    },
+    // Resolves with the created key including its secret. It is deliberately not kept in the store.
+    async createApiKey({commit}, description) {
+        return await adminApi.createApiKey(description);
+    },
+    async editApiKey({commit}, { apiKeyId, description }) {
+        return await adminApi.updateApiKey(apiKeyId, description);
+    },
+    async deleteApiKey({commit}, apiKeyId) {
+        await adminApi.deleteApiKey(apiKeyId);
+    },
     setDebugEnabled({commit}, enabled) {
         const personalPreferencesStr = localStorage.getItem(PERSONAL_PREFERENCES);
         let personalPreferences = {debugEnabled: enabled};
@@ -149,6 +167,10 @@ const mutations = {
     receiveLabels(state, {labels, total}) {
         state.labels = labels;
         state.totalLabels = total;
+    },
+    receiveApiKeys(state, {results, total}) {
+        state.apiKeys = results;
+        state.totalApiKeys = total;
     },
 };
 
