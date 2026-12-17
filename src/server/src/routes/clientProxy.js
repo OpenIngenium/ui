@@ -46,7 +46,22 @@ function mount(app, prefix, target, { stripPrefix = true, ws = false } = {}) {
   }
 }
 
+// Only MCP servers may exchange an API key for a JWT. In production NGINX serves that path to the
+// Analytics Server VM only (`location ~* ^/auth_server/api/v2/api_keys/token` in ingenium-https.conf,
+// which matches after nginx decodes the URI and merges slashes). This dev server has no MCP server behind
+// it, so it never forwards the path at all.
+function blockApiKeyExchange(req, res, next) {
+  let path;
+  try {
+    path = decodeURIComponent(req.path);
+  } catch (err) {
+    return res.status(400).end();
+  }
+  return /^\/auth_server\/+api\/+v2\/+api_keys\/+token/i.test(path) ? res.status(404).end() : next();
+}
+
 function mountClientProxyRoutes(app) {
+  app.use(blockApiKeyExchange);
   mount(app, '/core_server', config.CORE_SERVER_ORIGIN);
   mount(app, '/auth_server', config.AUTH_SERVER_ORIGIN);
   mount(app, '/report_server', config.REPORT_SERVER_ORIGIN);

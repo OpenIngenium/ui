@@ -111,6 +111,48 @@ test('mountClientProxyRoutes() wires up all 6 client-facing prefixes from config
   assert.strictEqual(dictRes.body.receivedUrl, '/dict_server/api/v4/health');
 });
 
+test('mountClientProxyRoutes() never proxies the API key exchange but still proxies other auth_server paths', async (t) => {
+  const upstream = await startFakeUpstream();
+  t.after(() => upstream.close());
+  const origin = upstreamOrigin(upstream);
+
+  const configPath = require.resolve('../../src/config');
+  const proxyPath = require.resolve('../../src/routes/clientProxy');
+  delete require.cache[configPath];
+  delete require.cache[proxyPath];
+  process.env.AUTH_API_URL = `${origin}/api/v2/`;
+  let freshMountClientProxyRoutes;
+  try {
+    // eslint-disable-next-line global-require
+    ({ mountClientProxyRoutes: freshMountClientProxyRoutes } = require(proxyPath));
+  } finally {
+    delete process.env.AUTH_API_URL;
+    delete require.cache[configPath];
+    delete require.cache[proxyPath];
+  }
+
+  const app = express();
+  freshMountClientProxyRoutes(app);
+
+  const blocked = [
+    '/auth_server/api/v2/api_keys/token',
+    '/auth_server/api/v2/api_keys/token/',
+    '/auth_server/API/V2/Api_Keys/TOKEN',
+    '/auth_server//api/v2/api_keys/token',
+    '/auth_server/api/v2/api_keys/%74oken',
+  ];
+  for (const path of blocked) {
+    // eslint-disable-next-line no-await-in-loop
+    const res = await request(app).post(path).send({ api_key: 'ing_mcp_x' });
+    assert.strictEqual(res.status, 404, `${path} must not reach auth_service`);
+  }
+  assert.strictEqual((await request(app).post('/auth_server/api/v2/api_keys/%zz').send({})).status, 400);
+
+  const ok = await request(app).get('/auth_server/api/v2/api_keys?limit=5');
+  assert.strictEqual(ok.status, 200);
+  assert.strictEqual(ok.body.receivedUrl, '/api/v2/api_keys?limit=5');
+});
+
 test('the raw WS "upgrade" handler rewrites the path the same way HTTP requests do', async (t) => {
   // Regression test for the bug where Express's app.use(prefix, ...) implicitly stripped the
   // prefix for normal HTTP requests, but the raw `upgrade` event (registered directly on the

@@ -100,6 +100,10 @@ Representative functions (not exhaustive — see each file for the full list):
   `REPORT_API_URL`/`SEARCH_API_URL` via the `/report_server`/`/search_server` proxy prefixes.
 - **`auth.js`** — `getUsers(userName)`, `getLdapUsers(userName)`, `getLdapGroups(groupName)`,
   all calling `/auth_server/api/v2/...` directly (NGINX/`clientProxy.js`).
+- **`admin.js`** — admin calls to the auth service, including the API key calls `getApiKeys`,
+  `createApiKey`, `updateApiKey` and `deleteApiKey` (`/auth_server/api/v2/api_keys`). `createApiKey`
+  resolves with the full key, which the server returns only once; the UI never stores it. The page is
+  `/admin/api_keys` (`modules/admin/api-keys/`, admin scope only).
 
 ### URL builder modules
 

@@ -10,6 +10,7 @@ import AdminUsers from './permissions/AdminUsers.vue';
 import AdminRoles from './permissions/AdminRoles.vue';
 import AdminPersonalPreferences from './preferences/AdminPersonalPreferences.vue';
 import AdminProcedureLabels from './procedureLabels/AdminProcedureLabels.vue';
+import AdminApiKeys from './api-keys/AdminApiKeys.vue';
 
 Vue.use(VueRouter);
 
@@ -31,6 +32,10 @@ const router = new VueRouter({
         {
             path: '/admin/procedurelabels',
             component: AdminProcedureLabels
+        },
+        {
+            path: '/admin/api_keys',
+            component: AdminApiKeys
         },
         {
             path: '/admin/permissions/groups',
